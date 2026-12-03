@@ -11,6 +11,10 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.data.domain.Sort;
 
 import java.util.List;
 
@@ -37,13 +41,18 @@ public class TarefaController {
         return ResponseEntity.ok(tarefaService.consultarPorId(id));
     }
 
+    // Consultar tarefas com paginação e ordenação
+    @GetMapping("/paginadas")
+    public ResponseEntity<Page<Tarefa>> consultarTarefasPaginadas(@PageableDefault(page = 0, size = 10, sort = "nome", direction = Sort.Direction.ASC) Pageable pageable) {
+
+        return ResponseEntity.ok(tarefaService.consultarTarefasPaginadas(pageable));
+    }
+
     // Adicionar tarefa
     @PostMapping
-    public ResponseEntity<Tarefa> adicionarTarefa(
-            @Valid @RequestBody Tarefa tarefa) {
+    public ResponseEntity<Tarefa> adicionarTarefa(@Valid @RequestBody Tarefa tarefa) {
 
         Tarefa novaTarefa = tarefaService.adicionarTarefa(tarefa);
-
         return ResponseEntity.status(HttpStatus.CREATED).body(novaTarefa);
     }
 
@@ -53,8 +62,7 @@ public class TarefaController {
             @PathVariable Long id,
             @Valid @RequestBody Tarefa tarefa) {
 
-        return ResponseEntity.ok(
-                tarefaService.atualizarTarefa(id, tarefa));
+        return ResponseEntity.ok(tarefaService.atualizarTarefa(id, tarefa));
     }
 
     // Concluir tarefa
@@ -68,34 +76,27 @@ public class TarefaController {
     public ResponseEntity<Void> eliminarTarefa(@PathVariable Long id) {
 
         tarefaService.eliminarTarefa(id);
-
         return ResponseEntity.noContent().build();
     }
 
     // Consultar tarefas por categoria
     @GetMapping("/categoria/{categoria}")
-    public ResponseEntity<List<Tarefa>> consultarPorCategoria(
-            @PathVariable CategoriaTarefa categoria) {
+    public ResponseEntity<List<Tarefa>> consultarPorCategoria(@PathVariable CategoriaTarefa categoria) {
 
-        return ResponseEntity.ok(
-                tarefaService.consultarPorCategoria(categoria));
+        return ResponseEntity.ok(tarefaService.consultarPorCategoria(categoria));
     }
 
     // Consultar tarefas por estado
     @GetMapping("/estado/{estado}")
-    public ResponseEntity<List<Tarefa>> consultarPorEstado(
-            @PathVariable EstadoTarefa estado) {
+    public ResponseEntity<List<Tarefa>> consultarPorEstado(@PathVariable EstadoTarefa estado) {
 
-        return ResponseEntity.ok(
-                tarefaService.consultarPorEstado(estado));
+        return ResponseEntity.ok(tarefaService.consultarPorEstado(estado));
     }
 
     // Procurar tarefas pelo nome
     @GetMapping("/pesquisar")
-    public ResponseEntity<List<Tarefa>> pesquisarPorNome(
-            @RequestParam String nome) {
+    public ResponseEntity<List<Tarefa>> pesquisarPorNome(@RequestParam String nome) {
 
-        return ResponseEntity.ok(
-                tarefaService.pesquisarPorNome(nome));
+        return ResponseEntity.ok(tarefaService.pesquisarPorNome(nome));
     }
 }
