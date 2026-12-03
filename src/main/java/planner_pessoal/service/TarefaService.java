@@ -5,6 +5,7 @@ import planner_pessoal.model.Tarefa;
 import planner_pessoal.model.CategoriaTarefa;
 import planner_pessoal.model.EstadoTarefa;
 import planner_pessoal.repository.TarefaRepository;
+import planner_pessoal.exception.ResourceNotFoundException;
 
 import org.springframework.stereotype.Service;
 
@@ -30,11 +31,11 @@ public class TarefaService {
         return tarefaRepository.findAll();
     }
 
+
     // Consultar tarefa por ID
     public Tarefa consultarPorId(Long id) {
-        return tarefaRepository.findById(id)
-                .orElseThrow(() ->
-                        new RuntimeException("Tarefa não encontrada com ID: " + id));
+
+        return tarefaRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Tarefa não encontrada com ID: " + id));
     }
 
     // Consultar tarefas por categoria
@@ -51,9 +52,7 @@ public class TarefaService {
     public Tarefa concluirTarefa(Long id) {
 
         Tarefa tarefa = consultarPorId(id);
-
         tarefa.concluir();
-
         return tarefaRepository.save(tarefa);
     }
 
@@ -61,7 +60,6 @@ public class TarefaService {
     public void eliminarTarefa(Long id) {
 
         Tarefa tarefa = consultarPorId(id);
-
         tarefaRepository.delete(tarefa);
     }
 
@@ -77,5 +75,12 @@ public class TarefaService {
         tarefa.setEstado(novosDados.getEstado());
 
         return tarefaRepository.save(tarefa);
+    }
+
+    // Pesquisar tarefas pelo nome
+    public List<Tarefa> pesquisarPorNome(String nome) {
+
+        return tarefaRepository.findByNomeContainingIgnoreCase(nome);
+
     }
 }

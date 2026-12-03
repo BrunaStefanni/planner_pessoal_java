@@ -48,8 +48,7 @@ public class Tarefa {
     }
 
     // Construtor
-    public Tarefa(String nome, CategoriaTarefa categoria,
-                  LocalDate prazo, Prioridade prioridade) {
+    public Tarefa(String nome, CategoriaTarefa categoria, LocalDate prazo, Prioridade prioridade) {
 
         this.nome = nome;
         this.categoria = categoria;
