@@ -24,31 +24,43 @@ public class Tarefa {
     private String nome;
 
     // Categoria da tarefa
-    @NotBlank(message = "A categoria é obrigatória.")
-    private String categoria;
+    @NotNull(message = "A categoria é obrigatória.")
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private CategoriaTarefa categoria;
 
     // Prazo da tarefa
     @NotNull(message = "O prazo é obrigatório.")
     private LocalDate prazo;
 
     // Estado da tarefa
-    private boolean concluida = false;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private EstadoTarefa estado = EstadoTarefa.PENDENTE;
+
+    // Prioridade da tarefa
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Prioridade prioridade = Prioridade.MEDIA;
 
     // Construtor vazio necessário para o JPA
     public Tarefa() {
     }
 
     // Construtor
-    public Tarefa(String nome, String categoria, LocalDate prazo) {
+    public Tarefa(String nome, CategoriaTarefa categoria,
+                  LocalDate prazo, Prioridade prioridade) {
+
         this.nome = nome;
         this.categoria = categoria;
         this.prazo = prazo;
-        this.concluida = false;
+        this.prioridade = prioridade;
+        this.estado = EstadoTarefa.PENDENTE;
     }
 
-    // Metodo para concluir uma tarefa
+    // Método para concluir uma tarefa
     public void concluir() {
-        this.concluida = true;
+        this.estado = EstadoTarefa.CONCLUIDA;
     }
 
     // Getters e Setters
@@ -69,11 +81,11 @@ public class Tarefa {
         this.nome = nome;
     }
 
-    public String getCategoria() {
+    public CategoriaTarefa getCategoria() {
         return categoria;
     }
 
-    public void setCategoria(String categoria) {
+    public void setCategoria(CategoriaTarefa categoria) {
         this.categoria = categoria;
     }
 
@@ -85,11 +97,19 @@ public class Tarefa {
         this.prazo = prazo;
     }
 
-    public boolean isConcluida() {
-        return concluida;
+    public EstadoTarefa getEstado() {
+        return estado;
     }
 
-    public void setConcluida(boolean concluida) {
-        this.concluida = concluida;
+    public void setEstado(EstadoTarefa estado) {
+        this.estado = estado;
+    }
+
+    public Prioridade getPrioridade() {
+        return prioridade;
+    }
+
+    public void setPrioridade(Prioridade prioridade) {
+        this.prioridade = prioridade;
     }
 }
