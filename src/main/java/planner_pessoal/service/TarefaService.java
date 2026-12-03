@@ -8,6 +8,8 @@ import planner_pessoal.repository.TarefaRepository;
 import planner_pessoal.exception.ResourceNotFoundException;
 
 import org.springframework.stereotype.Service;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 
@@ -82,5 +84,11 @@ public class TarefaService {
 
         return tarefaRepository.findByNomeContainingIgnoreCase(nome);
 
+    }
+
+    // Consultar tarefas com paginação e ordenação
+    public Page<Tarefa> consultarTarefasPaginadas(Pageable pageable) {
+
+        return tarefaRepository.findAll(pageable);
     }
 }
