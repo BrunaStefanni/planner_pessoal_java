@@ -10,6 +10,14 @@ import planner_pessoal.exception.ResourceNotFoundException;
 import planner_pessoal.model.Utilizador;
 import planner_pessoal.model.Subtarefa;
 import planner_pessoal.model.Concluivel;
+
+import planner_pessoal.model.Prioridade;
+
+import java.time.LocalDate;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
 import planner_pessoal.repository.UtilizadorRepository;
 import planner_pessoal.repository.SubtarefaRepository;
 
@@ -146,5 +154,27 @@ public class TarefaService {
         subtarefaRepository.saveAll(subtarefas);
 
         return tarefaRepository.save(tarefa);
+    }
+
+    // Consultar tarefas atrasadas
+    public List<Tarefa> consultarTarefasAtrasadas() {
+
+        return tarefaRepository.encontrarTarefasAtrasadas(LocalDate.now(), EstadoTarefa.CONCLUIDA);
+    }
+
+    // Consultar tarefas dentro de um período
+    public List<Tarefa> consultarTarefasPorPeriodo(LocalDate inicio, LocalDate fim) {
+
+        if (inicio.isAfter(fim)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A data inicial não pode ser posterior à data final.");
+        }
+
+        return tarefaRepository.encontrarTarefasPorPeriodo(inicio, fim);
+    }
+
+    // Consultar tarefas de prioridade alta não concluídas
+    public List<Tarefa> consultarTarefasPrioritarias() {
+
+        return tarefaRepository.encontrarTarefasPrioritarias(Prioridade.ALTA, EstadoTarefa.CONCLUIDA);
     }
 }

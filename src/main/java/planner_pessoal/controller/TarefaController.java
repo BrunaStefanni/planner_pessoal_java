@@ -8,6 +8,9 @@ import planner_pessoal.service.TarefaService;
 
 import jakarta.validation.Valid;
 
+import java.time.LocalDate;
+import org.springframework.format.annotation.DateTimeFormat;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -119,6 +122,35 @@ public class TarefaController {
     public ResponseEntity<Tarefa> concluirTarefaCompleta(@PathVariable Long id) {
 
         return ResponseEntity.ok(tarefaService.concluirTarefaCompleta(id));
+    }
+
+    // Consultar tarefas atrasadas
+    @GetMapping("/atrasadas")
+    public ResponseEntity<List<Tarefa>> consultarTarefasAtrasadas() {
+
+        return ResponseEntity.ok(tarefaService.consultarTarefasAtrasadas());
+    }
+
+    // Consultar tarefas dentro de um período
+    @GetMapping("/periodo")
+    public ResponseEntity<List<Tarefa>> consultarTarefasPorPeriodo(
+
+            @RequestParam
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)  // AAAA-MM-DD
+            LocalDate inicio,
+
+            @RequestParam
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate fim) {
+
+        return ResponseEntity.ok(tarefaService.consultarTarefasPorPeriodo(inicio, fim));
+    }
+
+    // Consultar tarefas prioritárias
+    @GetMapping("/prioritarias")
+    public ResponseEntity<List<Tarefa>> consultarTarefasPrioritarias() {
+
+        return ResponseEntity.ok(tarefaService.consultarTarefasPrioritarias());
     }
 
 }
