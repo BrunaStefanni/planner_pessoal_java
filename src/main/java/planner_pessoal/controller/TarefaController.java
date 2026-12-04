@@ -23,6 +23,9 @@ import java.util.List;
 
 import planner_pessoal.dto.EstatisticasDTO;
 
+import planner_pessoal.dto.PageResponse;
+import planner_pessoal.dto.TarefaDTO;
+
 @RestController
 @RequestMapping("/api/tarefas")
 public class TarefaController {
@@ -48,7 +51,8 @@ public class TarefaController {
 
     // Consultar tarefas com paginação e ordenação
     @GetMapping("/paginadas")
-    public ResponseEntity<Page<Tarefa>> consultarTarefasPaginadas(@PageableDefault(page = 0, size = 10, sort = "nome", direction = Sort.Direction.ASC) Pageable pageable) {
+    public ResponseEntity<PageResponse<TarefaDTO>>
+    consultarTarefasPaginadas(@PageableDefault(page = 0, size = 10, sort = "nome", direction = Sort.Direction.ASC) Pageable pageable) {
 
         return ResponseEntity.ok(tarefaService.consultarTarefasPaginadas(pageable));
     }

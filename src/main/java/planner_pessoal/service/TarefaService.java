@@ -35,8 +35,16 @@ import planner_pessoal.dto.EstatisticasDTO;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import planner_pessoal.dto.PageResponse;
+import planner_pessoal.dto.TarefaDTO;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 @Service
 public class TarefaService {
+
+    private static final Logger logger = LoggerFactory.getLogger(TarefaService.class);
 
     private final TarefaRepository tarefaRepository;
     private final UtilizadorRepository utilizadorRepository;
@@ -50,9 +58,12 @@ public class TarefaService {
         this.subtarefaRepository = subtarefaRepository;
     }
 
-    // Adicionar tarefa
+    // Adicionar uma nova tarefa
     public Tarefa adicionarTarefa(Tarefa tarefa) {
-        return tarefaRepository.save(tarefa);
+        tarefa.setId(null);
+        Tarefa novaTarefa = tarefaRepository.save(tarefa);
+        logger.info("Tarefa criada com ID: {}", novaTarefa.getId());
+        return novaTarefa;
     }
 
     // Consultar todas as tarefas
@@ -60,11 +71,12 @@ public class TarefaService {
         return tarefaRepository.findAll();
     }
 
-
     // Consultar tarefa por ID
     public Tarefa consultarPorId(Long id) {
-
-        return tarefaRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Tarefa não encontrada com ID: " + id));
+        return tarefaRepository.findById(id).orElseThrow(() -> {
+            logger.warn("Tarefa não encontrada com ID: {}", id);
+            return new ResourceNotFoundException("Tarefa não encontrada com ID: " + id);
+        });
     }
 
     // Consultar tarefas por categoria
@@ -77,23 +89,23 @@ public class TarefaService {
         return tarefaRepository.findByEstado(estado);
     }
 
-    // Concluir tarefa
+    // Concluir uma tarefa
     public Tarefa concluirTarefa(Long id) {
-
         Tarefa tarefa = consultarPorId(id);
         tarefa.concluir();
-        return tarefaRepository.save(tarefa);
+        Tarefa tarefaConcluida = tarefaRepository.save(tarefa);
+        logger.info("Tarefa concluída com ID: {}", id);
+        return tarefaConcluida;
     }
 
     // Eliminar tarefa e respetivas subtarefas
     @Transactional
     public void eliminarTarefa(Long id) {
-
         Tarefa tarefa = consultarPorId(id);
         List<Subtarefa> subtarefas = subtarefaRepository.findByTarefaId(id);
-
         subtarefaRepository.deleteAll(subtarefas);
         tarefaRepository.delete(tarefa);
+        logger.info("Eliminação solicitada para tarefa ID: {} e {} subtarefas", id, subtarefas.size());
     }
 
     // Atualizar tarefa
@@ -112,15 +124,18 @@ public class TarefaService {
 
     // Pesquisar tarefas pelo nome
     public List<Tarefa> pesquisarPorNome(String nome) {
-
         return tarefaRepository.findByNomeContainingIgnoreCase(nome);
-
     }
 
-    // Consultar tarefas com paginação e ordenação
-    public Page<Tarefa> consultarTarefasPaginadas(Pageable pageable) {
+    // Consultar tarefas com paginação e DTO
+    public PageResponse<TarefaDTO> consultarTarefasPaginadas(
+            Pageable pageable) {
 
-        return tarefaRepository.findAll(pageable);
+        Page<Tarefa> pagina = tarefaRepository.findAll(pageable);
+
+        Page<TarefaDTO> paginaDTO = pagina.map(TarefaDTO::from);
+
+        return PageResponse.from(paginaDTO);
     }
 
     // Associar uma tarefa a um utilizador
@@ -185,6 +200,8 @@ public class TarefaService {
 
     // Gerar estatísticas gerais do Planner
     public EstatisticasDTO gerarEstatisticas() {
+
+        logger.debug("A gerar estatísticas gerais do Planner.");
 
         List<Tarefa> tarefas = tarefaRepository.findAll();
 

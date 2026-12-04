@@ -10,9 +10,13 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
 
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Service
 public class UtilizadorService {
+
+    private static final Logger logger = LoggerFactory.getLogger(UtilizadorService.class);
 
     private final UtilizadorRepository utilizadorRepository;
     private final TarefaRepository tarefaRepository;
@@ -28,11 +32,14 @@ public class UtilizadorService {
     public Utilizador adicionarUtilizador(Utilizador utilizador) {
 
         if (utilizadorRepository.existsByEmail(utilizador.getEmail())) {
+            logger.warn("Tentativa de registo com email duplicado.");
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Este email já está registado.");
         }
 
         utilizador.setId(null);
-        return utilizadorRepository.save(utilizador);
+        Utilizador novoUtilizador = utilizadorRepository.save(utilizador);
+        logger.info("Utilizador criado com ID: {}", novoUtilizador.getId());
+        return novoUtilizador;
     }
 
     // Consultar todos os utilizadores

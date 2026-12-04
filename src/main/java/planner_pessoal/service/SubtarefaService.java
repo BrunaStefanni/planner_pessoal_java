@@ -12,8 +12,13 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 @Service
 public class SubtarefaService {
+
+    private static final Logger logger = LoggerFactory.getLogger(SubtarefaService.class);
 
     private final SubtarefaRepository subtarefaRepository;
     private final TarefaRepository tarefaRepository;
@@ -28,7 +33,9 @@ public class SubtarefaService {
     // Adicionar subtarefa
     public Subtarefa adicionarSubtarefa(Subtarefa subtarefa) {
         subtarefa.setId(null);
-        return subtarefaRepository.save(subtarefa);
+        Subtarefa novaSubtarefa = subtarefaRepository.save(subtarefa);
+        logger.info("Subtarefa criada com ID: {}", novaSubtarefa.getId());
+        return novaSubtarefa;
     }
 
     // Consultar todas as subtarefas
@@ -38,34 +45,28 @@ public class SubtarefaService {
 
     // Consultar subtarefa por ID
     public Subtarefa consultarPorId(Long id) {
-        return subtarefaRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Subtarefa não encontrada com ID: " + id));
+        return subtarefaRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Subtarefa não encontrada com ID: " + id));
     }
 
     // Atualizar subtarefa
     public Subtarefa atualizarSubtarefa(Long id, Subtarefa novosDados) {
-
         Subtarefa subtarefa = consultarPorId(id);
-
         subtarefa.setNome(novosDados.getNome());
         subtarefa.setEstado(novosDados.getEstado());
-
         return subtarefaRepository.save(subtarefa);
     }
 
     // Concluir subtarefa
     public Subtarefa concluirSubtarefa(Long id) {
-
         Subtarefa subtarefa = consultarPorId(id);
         subtarefa.concluir();
-
-        return subtarefaRepository.save(subtarefa);
+        Subtarefa subtarefaConcluida = subtarefaRepository.save(subtarefa);
+        logger.info("Subtarefa concluída com ID: {}", id);
+        return subtarefaConcluida;
     }
 
     // Eliminar subtarefa
     public void eliminarSubtarefa(Long id) {
-
         Subtarefa subtarefa = consultarPorId(id);
         subtarefaRepository.delete(subtarefa);
     }
