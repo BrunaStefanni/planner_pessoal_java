@@ -1,0 +1,19 @@
+$kind: http-request
+name: http://localhost:8080/api/tarefas
+description: ""
+url: http://localhost:8080/api/tarefas
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"nome\": \"Teste de validação\",\r
+
+    \  \"categoria\": \"FACULDADE\",\r
+
+    \  \"prazo\": \"2027-01-20\",\r
+
+    \  \"prioridade\": null\r
+
+    }"
+order: 7000

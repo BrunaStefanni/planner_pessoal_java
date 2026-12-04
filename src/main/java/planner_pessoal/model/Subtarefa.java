@@ -21,7 +21,7 @@ public class Subtarefa implements Concluivel {
     private String nome;
 
     // Estado da subtarefa
-    @NotNull(message = "O estado é obrigatório.")
+    @NotNull(message = "O estado da subtarefa é obrigatório.")
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private EstadoTarefa estado = EstadoTarefa.PENDENTE;

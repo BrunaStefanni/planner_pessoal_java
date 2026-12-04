@@ -35,11 +35,13 @@ public class Tarefa implements Concluivel {
     private LocalDate prazo;
 
     // Estado da tarefa
+    @NotNull(message = "O estado é obrigatório.")
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private EstadoTarefa estado = EstadoTarefa.PENDENTE;
 
     // Prioridade da tarefa
+    @NotNull(message = "A prioridade é obrigatória.")
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Prioridade prioridade = Prioridade.MEDIA;
