@@ -1,0 +1,15 @@
+$kind: http-request
+name: http://localhost:8080/api/utilizadores
+description: ""
+url: http://localhost:8080/api/utilizadores
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"nome\": \"Utilizador Teste\",\r
+
+    \  \"email\": \"teste@example.com\"\r
+
+    }"
+order: 3000

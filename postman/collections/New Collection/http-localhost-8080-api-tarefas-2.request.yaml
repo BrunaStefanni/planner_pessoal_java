@@ -1,0 +1,21 @@
+$kind: http-request
+name: http://localhost:8080/api/tarefas
+description: ""
+url: http://localhost:8080/api/tarefas
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"nome\": \"Preparar apresentação Java\",\r
+
+    \  \"categoria\": \"FACULDADE\",\r
+
+    \  \"prazo\": \"2026-12-20\",\r
+
+    \  \"prioridade\": \"ALTA\",\r
+
+    \  \"estado\": \"PENDENTE\"\r
+
+    }"
+order: 6000

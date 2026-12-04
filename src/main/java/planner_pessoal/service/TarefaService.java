@@ -30,6 +30,11 @@ import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 
+import planner_pessoal.dto.EstatisticasDTO;
+
+import java.util.Map;
+import java.util.stream.Collectors;
+
 @Service
 public class TarefaService {
 
@@ -176,5 +181,43 @@ public class TarefaService {
     public List<Tarefa> consultarTarefasPrioritarias() {
 
         return tarefaRepository.encontrarTarefasPrioritarias(Prioridade.ALTA, EstadoTarefa.CONCLUIDA);
+    }
+
+    // Gerar estatísticas gerais do Planner
+    public EstatisticasDTO gerarEstatisticas() {
+
+        List<Tarefa> tarefas = tarefaRepository.findAll();
+
+        LocalDate hoje = LocalDate.now();
+
+        // Total de tarefas
+        long total = tarefas.size();
+
+        // Contar tarefas pendentes
+        long pendentes = tarefas.stream().filter(tarefa -> tarefa.getEstado() == EstadoTarefa.PENDENTE).count();
+
+        // Contar tarefas em curso
+        long emCurso = tarefas.stream().filter(tarefa -> tarefa.getEstado() == EstadoTarefa.EM_CURSO).count();
+
+        // Contar tarefas concluídas
+        long concluidas = tarefas.stream().filter(tarefa -> tarefa.getEstado() == EstadoTarefa.CONCLUIDA).count();
+
+        // Contar tarefas atrasadas
+        long atrasadas = tarefas.stream().filter(tarefa -> tarefa.getPrazo().isBefore(hoje)).filter(tarefa -> tarefa.getEstado() != EstadoTarefa.CONCLUIDA).count();
+
+        // Contar tarefas prioritárias não concluídas
+        long prioritarias = tarefas.stream().filter(tarefa -> tarefa.getPrioridade() == Prioridade.ALTA).filter(tarefa -> tarefa.getEstado() != EstadoTarefa.CONCLUIDA).count();
+
+        // Calcular a percentagem de conclusão
+        double percentagem = total == 0 ? 0.0 : (concluidas * 100.0) / total;
+
+        // Arredondar para duas casas decimais
+        percentagem = Math.round(percentagem * 100.0) / 100.0;
+
+        // Agrupar tarefas por categoria
+        Map<CategoriaTarefa, Long> porCategoria = tarefas.stream().collect(Collectors.groupingBy(Tarefa::getCategoria, Collectors.counting()));
+
+        // Devolver o resumo das estatísticas
+        return new EstatisticasDTO(total, pendentes, emCurso, concluidas, atrasadas, prioritarias, percentagem, porCategoria);
     }
 }

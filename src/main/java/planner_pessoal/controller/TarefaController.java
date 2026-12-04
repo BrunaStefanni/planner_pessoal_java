@@ -21,6 +21,8 @@ import org.springframework.data.domain.Sort;
 
 import java.util.List;
 
+import planner_pessoal.dto.EstatisticasDTO;
+
 @RestController
 @RequestMapping("/api/tarefas")
 public class TarefaController {
@@ -151,6 +153,13 @@ public class TarefaController {
     public ResponseEntity<List<Tarefa>> consultarTarefasPrioritarias() {
 
         return ResponseEntity.ok(tarefaService.consultarTarefasPrioritarias());
+    }
+
+    // Consultar estatísticas gerais do Planner
+    @GetMapping("/estatisticas")
+    public ResponseEntity<EstatisticasDTO> consultarEstatisticas() {
+
+        return ResponseEntity.ok(tarefaService.gerarEstatisticas());
     }
 
 }
