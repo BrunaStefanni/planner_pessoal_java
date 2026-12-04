@@ -7,5 +7,15 @@ headers:
   Content-Type: application/json
 body:
   type: json
-  content: '{"nome":"Finalizar projeto Java","categoria":"FACULDADE","prazo":"2026-12-10","prioridade":"ALTA"}'
+  content: "{\r
+
+    \  \"nome\": \"Finalizar projeto Java\",\r
+
+    \  \"categoria\": \"FACULDADE\",\r
+
+    \  \"prazo\": \"2026-12-10\",\r
+
+    \  \"prioridade\": \"ALTA\"\r
+
+    }"
 order: 1000
