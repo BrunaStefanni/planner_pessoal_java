@@ -44,6 +44,11 @@ public class Tarefa implements Concluivel {
     @Column(nullable = false)
     private Prioridade prioridade = Prioridade.MEDIA;
 
+    // Utilizador responsável pela tarefa
+    @ManyToOne
+    @JoinColumn(name = "utilizador_id")
+    private Utilizador utilizador;
+
     // Construtor vazio necessário para o JPA
     public Tarefa() {
     }
@@ -124,4 +129,13 @@ public class Tarefa implements Concluivel {
 
         this.prioridade = prioridade;
     }
+
+    public Utilizador getUtilizador() {
+        return utilizador;
+    }
+
+    public void setUtilizador(Utilizador utilizador) {
+        this.utilizador = utilizador;
+    }
+
 }

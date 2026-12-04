@@ -26,6 +26,11 @@ public class Subtarefa implements Concluivel {
     @Column(nullable = false)
     private EstadoTarefa estado = EstadoTarefa.PENDENTE;
 
+    // Tarefa principal à qual pertence a subtarefa
+    @ManyToOne
+    @JoinColumn(name = "tarefa_id")
+    private Tarefa tarefa;
+
     // Construtor vazio necessário para o JPA
     public Subtarefa() {
     }
@@ -66,5 +71,13 @@ public class Subtarefa implements Concluivel {
 
     public void setEstado(EstadoTarefa estado) {
         this.estado = estado;
+    }
+
+    public Tarefa getTarefa() {
+        return tarefa;
+    }
+
+    public void setTarefa(Tarefa tarefa) {
+        this.tarefa = tarefa;
     }
 }

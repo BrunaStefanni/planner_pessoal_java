@@ -99,4 +99,26 @@ public class TarefaController {
 
         return ResponseEntity.ok(tarefaService.pesquisarPorNome(nome));
     }
+
+    // Associar uma tarefa a um utilizador
+    @PutMapping("/{id}/utilizador/{utilizadorId}")
+    public ResponseEntity<Tarefa> associarUtilizador(@PathVariable Long id, @PathVariable Long utilizadorId) {
+
+        return ResponseEntity.ok(tarefaService.associarUtilizador(id, utilizadorId));
+    }
+
+    // Consultar tarefas de um utilizador
+    @GetMapping("/utilizador/{utilizadorId}")
+    public ResponseEntity<List<Tarefa>> consultarPorUtilizador(@PathVariable Long utilizadorId) {
+
+        return ResponseEntity.ok(tarefaService.consultarPorUtilizador(utilizadorId));
+    }
+
+    // Concluir tarefa e todas as subtarefas
+    @PutMapping("/{id}/concluir-completa")
+    public ResponseEntity<Tarefa> concluirTarefaCompleta(@PathVariable Long id) {
+
+        return ResponseEntity.ok(tarefaService.concluirTarefaCompleta(id));
+    }
+
 }

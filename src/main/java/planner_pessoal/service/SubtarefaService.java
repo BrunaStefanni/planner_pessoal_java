@@ -5,6 +5,9 @@ import planner_pessoal.model.EstadoTarefa;
 import planner_pessoal.repository.SubtarefaRepository;
 import planner_pessoal.exception.ResourceNotFoundException;
 
+import planner_pessoal.model.Tarefa;
+import planner_pessoal.repository.TarefaRepository;
+
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -13,10 +16,13 @@ import java.util.List;
 public class SubtarefaService {
 
     private final SubtarefaRepository subtarefaRepository;
+    private final TarefaRepository tarefaRepository;
 
     // Injeção de dependências pelo construtor
-    public SubtarefaService(SubtarefaRepository subtarefaRepository) {
+    public SubtarefaService(SubtarefaRepository subtarefaRepository, TarefaRepository tarefaRepository) {
+
         this.subtarefaRepository = subtarefaRepository;
+        this.tarefaRepository = tarefaRepository;
     }
 
     // Adicionar subtarefa
@@ -68,4 +74,26 @@ public class SubtarefaService {
     public List<Subtarefa> consultarPorEstado(EstadoTarefa estado) {
         return subtarefaRepository.findByEstado(estado);
     }
+
+    // Associar uma subtarefa a uma tarefa
+    public Subtarefa associarTarefa(Long subtarefaId, Long tarefaId) {
+
+        Subtarefa subtarefa = consultarPorId(subtarefaId);
+        Tarefa tarefa = tarefaRepository.findById(tarefaId).orElseThrow(() -> new ResourceNotFoundException("Tarefa não encontrada com ID: " + tarefaId));
+        subtarefa.setTarefa(tarefa);
+
+        return subtarefaRepository.save(subtarefa);
+    }
+
+    // Consultar subtarefas de uma tarefa
+    public List<Subtarefa> consultarPorTarefa(Long tarefaId) {
+
+        if (!tarefaRepository.existsById(tarefaId)) {
+            throw new ResourceNotFoundException("Tarefa não encontrada com ID: " + tarefaId);
+        }
+
+        return subtarefaRepository.findByTarefaId(tarefaId);
+    }
+
+
 }

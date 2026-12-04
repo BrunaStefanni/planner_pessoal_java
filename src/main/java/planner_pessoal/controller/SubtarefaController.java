@@ -75,4 +75,19 @@ public class SubtarefaController {
 
         return ResponseEntity.ok(subtarefaService.consultarPorEstado(estado));
     }
+
+    // Associar uma subtarefa a uma tarefa
+    @PutMapping("/{id}/tarefa/{tarefaId}")
+    public ResponseEntity<Subtarefa> associarTarefa(@PathVariable Long id, @PathVariable Long tarefaId) {
+
+        return ResponseEntity.ok(subtarefaService.associarTarefa(id, tarefaId));
+    }
+
+    // Consultar subtarefas de uma tarefa
+    @GetMapping("/tarefa/{tarefaId}")
+    public ResponseEntity<List<Subtarefa>> consultarPorTarefa(@PathVariable Long tarefaId) {
+
+        return ResponseEntity.ok(subtarefaService.consultarPorTarefa(tarefaId));
+    }
+
 }

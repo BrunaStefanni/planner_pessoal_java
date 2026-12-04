@@ -7,6 +7,15 @@ import planner_pessoal.model.EstadoTarefa;
 import planner_pessoal.repository.TarefaRepository;
 import planner_pessoal.exception.ResourceNotFoundException;
 
+import planner_pessoal.model.Utilizador;
+import planner_pessoal.model.Subtarefa;
+import planner_pessoal.model.Concluivel;
+import planner_pessoal.repository.UtilizadorRepository;
+import planner_pessoal.repository.SubtarefaRepository;
+
+import org.springframework.transaction.annotation.Transactional;
+import java.util.ArrayList;
+
 import org.springframework.stereotype.Service;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -17,10 +26,15 @@ import java.util.List;
 public class TarefaService {
 
     private final TarefaRepository tarefaRepository;
+    private final UtilizadorRepository utilizadorRepository;
+    private final SubtarefaRepository subtarefaRepository;
 
     // Injeção de dependências pelo construtor
-    public TarefaService(TarefaRepository tarefaRepository) {
+    public TarefaService(TarefaRepository tarefaRepository, UtilizadorRepository utilizadorRepository, SubtarefaRepository subtarefaRepository) {
+
         this.tarefaRepository = tarefaRepository;
+        this.utilizadorRepository = utilizadorRepository;
+        this.subtarefaRepository = subtarefaRepository;
     }
 
     // Adicionar tarefa
@@ -58,10 +72,14 @@ public class TarefaService {
         return tarefaRepository.save(tarefa);
     }
 
-    // Eliminar tarefa
+    // Eliminar tarefa e respetivas subtarefas
+    @Transactional
     public void eliminarTarefa(Long id) {
 
         Tarefa tarefa = consultarPorId(id);
+        List<Subtarefa> subtarefas = subtarefaRepository.findByTarefaId(id);
+
+        subtarefaRepository.deleteAll(subtarefas);
         tarefaRepository.delete(tarefa);
     }
 
@@ -90,5 +108,43 @@ public class TarefaService {
     public Page<Tarefa> consultarTarefasPaginadas(Pageable pageable) {
 
         return tarefaRepository.findAll(pageable);
+    }
+
+    // Associar uma tarefa a um utilizador
+    public Tarefa associarUtilizador(Long tarefaId, Long utilizadorId) {
+
+        Tarefa tarefa = consultarPorId(tarefaId);
+        Utilizador utilizador = utilizadorRepository.findById(utilizadorId).orElseThrow(() -> new ResourceNotFoundException("Utilizador não encontrado com ID: " + utilizadorId));
+
+        tarefa.setUtilizador(utilizador);
+        return tarefaRepository.save(tarefa);
+    }
+
+    // Consultar tarefas de um utilizador
+    public List<Tarefa> consultarPorUtilizador(Long utilizadorId) {
+
+        if (!utilizadorRepository.existsById(utilizadorId)) {
+            throw new ResourceNotFoundException("Utilizador não encontrado com ID: " + utilizadorId);
+        }
+
+        return tarefaRepository.findByUtilizadorId(utilizadorId);
+    }
+
+    // Concluir uma tarefa e todas as suas subtarefas
+    @Transactional
+    public Tarefa concluirTarefaCompleta(Long id) {
+
+        Tarefa tarefa = consultarPorId(id);
+
+        List<Subtarefa> subtarefas = subtarefaRepository.findByTarefaId(id);
+        List<Concluivel> itens = new ArrayList<>();
+
+        itens.add(tarefa);
+        itens.addAll(subtarefas);
+        itens.forEach(Concluivel::concluir);
+
+        subtarefaRepository.saveAll(subtarefas);
+
+        return tarefaRepository.save(tarefa);
     }
 }

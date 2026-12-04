@@ -3,6 +3,7 @@ package planner_pessoal.service;
 import planner_pessoal.model.Utilizador;
 import planner_pessoal.repository.UtilizadorRepository;
 import planner_pessoal.exception.ResourceNotFoundException;
+import planner_pessoal.repository.TarefaRepository;
 
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -14,20 +15,20 @@ import java.util.List;
 public class UtilizadorService {
 
     private final UtilizadorRepository utilizadorRepository;
+    private final TarefaRepository tarefaRepository;
 
     // Injeção de dependências pelo construtor
-    public UtilizadorService(UtilizadorRepository utilizadorRepository) {
+    public UtilizadorService(UtilizadorRepository utilizadorRepository, TarefaRepository tarefaRepository) {
+
         this.utilizadorRepository = utilizadorRepository;
+        this.tarefaRepository = tarefaRepository;
     }
 
     // Adicionar utilizador
     public Utilizador adicionarUtilizador(Utilizador utilizador) {
 
         if (utilizadorRepository.existsByEmail(utilizador.getEmail())) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Este email já está registado."
-            );
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Este email já está registado.");
         }
 
         utilizador.setId(null);
@@ -41,9 +42,7 @@ public class UtilizadorService {
 
     // Consultar utilizador por ID
     public Utilizador consultarPorId(Long id) {
-        return utilizadorRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Utilizador não encontrado com ID: " + id));
+        return utilizadorRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Utilizador não encontrado com ID: " + id));
     }
 
     // Atualizar utilizador
@@ -51,13 +50,9 @@ public class UtilizadorService {
 
         Utilizador utilizador = consultarPorId(id);
 
-        if (!utilizador.getEmail().equals(novosDados.getEmail())
-                && utilizadorRepository.existsByEmail(novosDados.getEmail())) {
+        if (!utilizador.getEmail().equals(novosDados.getEmail()) && utilizadorRepository.existsByEmail(novosDados.getEmail())) {
 
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Este email já está registado."
-            );
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Este email já está registado.");
         }
 
         utilizador.setNome(novosDados.getNome());
@@ -68,7 +63,14 @@ public class UtilizadorService {
 
     // Eliminar utilizador
     public void eliminarUtilizador(Long id) {
+
         Utilizador utilizador = consultarPorId(id);
+
+        if (!tarefaRepository.findByUtilizadorId(id).isEmpty()) {
+
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Não é possível eliminar um utilizador com tarefas associadas.");
+        }
+
         utilizadorRepository.delete(utilizador);
     }
 }

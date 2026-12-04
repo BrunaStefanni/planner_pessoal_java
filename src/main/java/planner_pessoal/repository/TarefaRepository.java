@@ -20,4 +20,7 @@ public interface TarefaRepository extends JpaRepository<Tarefa, Long> {
     // Procurar tarefas pelo nome
     List<Tarefa> findByNomeContainingIgnoreCase(String nome);
 
+    // Consultar tarefas de um determinado utilizador
+    List<Tarefa> findByUtilizadorId(Long utilizadorId);
+
 }
