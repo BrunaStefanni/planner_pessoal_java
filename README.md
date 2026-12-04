@@ -577,3 +577,7 @@ O projeto constitui uma base para futuras evoluções, mantendo uma estrutura or
 Projeto individual desenvolvido no âmbito da formação de Técnico de Desenvolvimento de Software.
 
 UC00619 — Desenvolvimento Java.
+
+
+> Anotações de desenvolvimento
+> [Diário de Desenvolvimento](DESENVOLVIMENTO.md).
