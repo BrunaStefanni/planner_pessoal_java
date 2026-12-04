@@ -1,4 +1,8 @@
 package planner_pessoal.model;
 
-public class Concluivel {
+// Interface para objetos que podem ser concluídos
+public interface Concluivel {
+
+    void concluir();
+
 }

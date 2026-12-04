@@ -1,0 +1,11 @@
+$kind: http-request
+name: http://localhost:8080/api/tarefas
+description: "Generated from cURL: curl --request POST http://localhost:8080/api/tarefas --header \"Content-Type: application/json\" --data '{\"nome\":\"Finalizar projeto Java\",\"categoria\":\"FACULDADE\",\"prazo\":\"2026-12-10\",\"prioridade\":\"ALTA\"}'"
+url: "{{baseUrl}}/api/tarefas"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"nome":"Finalizar projeto Java","categoria":"FACULDADE","prazo":"2026-12-10","prioridade":"ALTA"}'
+order: 1000

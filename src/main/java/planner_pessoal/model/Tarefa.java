@@ -10,7 +10,8 @@ import java.time.LocalDate;
 
 @Entity
 @Table(name = "tarefas")
-public class Tarefa {
+
+public class Tarefa implements Concluivel {
 
     // Identificador único da tarefa
     @Id
@@ -57,8 +58,10 @@ public class Tarefa {
         this.estado = EstadoTarefa.PENDENTE;
     }
 
-    // Método para concluir uma tarefa
+    // Metodo para concluir uma tarefa
+    @Override
     public void concluir() {
+
         this.estado = EstadoTarefa.CONCLUIDA;
     }
 
@@ -69,18 +72,22 @@ public class Tarefa {
     }
 
     public void setId(Long id) {
+
         this.id = id;
     }
 
     public String getNome() {
+
         return nome;
     }
 
     public void setNome(String nome) {
+
         this.nome = nome;
     }
 
     public CategoriaTarefa getCategoria() {
+
         return categoria;
     }
 
@@ -89,26 +96,32 @@ public class Tarefa {
     }
 
     public LocalDate getPrazo() {
+
         return prazo;
     }
 
     public void setPrazo(LocalDate prazo) {
+
         this.prazo = prazo;
     }
 
     public EstadoTarefa getEstado() {
+
         return estado;
     }
 
     public void setEstado(EstadoTarefa estado) {
+
         this.estado = estado;
     }
 
     public Prioridade getPrioridade() {
+
         return prioridade;
     }
 
     public void setPrioridade(Prioridade prioridade) {
+
         this.prioridade = prioridade;
     }
 }
